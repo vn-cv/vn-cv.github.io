@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<!-- V·M·S·N personal portal, retro institutional style -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>V·M·S·N — Office of Project Delivery</title>
+<meta name="description" content="Vishnu M.S. Nāir — Development Project Lead, Licensed Architect (NY #047837 · SC #10503) & Electronics Engineer. Design & construction management and project delivery, New York City." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-zoom="normal">
+
+  <!-- return link -->
+  <a href="../index.html" style="position:fixed; top:0; left:0; right:0; z-index:99999; display:block; background:#138B7F; color:#E9E4D7; text-align:center; font-family:var(--sans); font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:8px 12px; text-decoration:none; border-bottom:2px solid #0E6E64;">&laquo; Return to the Main Office</a>
+<template id="__bundler_thumbnail" data-bg-color="#000080">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#000080"/>
+    <circle cx="600" cy="330" r="150" fill="#ffffff"/>
+    <text x="600" y="360" font-family="Georgia, serif" font-size="120" font-weight="700" fill="#000080" text-anchor="middle">VN</text>
+    <text x="600" y="560" font-family="Georgia, serif" font-size="86" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="6">V·M·S·N</text>
+    <rect x="300" y="620" width="600" height="10" fill="#ff9933"/>
+    <rect x="300" y="630" width="600" height="10" fill="#ffffff"/>
+    <rect x="300" y="640" width="600" height="10" fill="#138808"/>
+  </svg>
+</template>
+
+<div class="frame" style="padding-top:0;">
+
+  <!-- ===================== DISPLAY PREFERENCES ===================== -->
+  <div class="prefs" role="region" aria-label="Display preferences">
+    <span class="grp"><label>TEXT SIZE:</label>
+      <button class="mini" data-zoom="small" title="Smaller text">A-</button>
+      <button class="mini" data-zoom="normal" aria-pressed="true" title="Normal text">A</button>
+      <button class="mini" data-zoom="big" title="Larger text">A+</button>
+    </span>
+    <span class="right" id="clock">[ LOADING SYSTEM CLOCK… ]</span>
+  </div>
+
+  <!-- ===================== MASTHEAD ===================== -->
+  <header class="masthead">
+    <div class="seal" aria-hidden="true">
+      <svg class="hallows" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="50,2 91.6,74 8.4,74" />
+        <circle class="ring" cx="50" cy="50" r="24" />
+        <line x1="50" y1="2" x2="50" y2="74" />
+        <!-- nested triangles and circles -->
+        <polygon points="50,26 70.78,62 29.22,62" />
+        <circle cx="50" cy="50" r="12" />
+        <polygon points="50,38 60.39,56 39.61,56" />
+        <circle cx="50" cy="50" r="6" />
+        <polygon points="50,44 55.2,53 44.8,53" />
+        <circle cx="50" cy="50" r="3" />
+        <polygon points="50,47 52.6,51.5 47.4,51.5" />
+        <circle cx="50" cy="50" r="1.5" />
+        <polygon points="50,48.5 51.3,50.75 48.7,50.75" />
+        <circle cx="50" cy="50" r="0.75" />
+      </svg>
+    </div>
+    <div class="mast-titles">
+      <h1>VISHNU&nbsp;M.S.&nbsp;NĀIR</h1>
+      <p class="dept">Office of Project Delivery — Design &amp; Construction Management</p>
+      <p class="sub">Licensed Architect (NY #047837 · SC #10503) · (Ex-) Engineer &amp; Tech Consultant · New York City</p>
+    </div>
+    <div class="mast-flags">
+      <span class="badge">EST. 2018</span><br />
+      RA · AIA · NCARB<br />
+      CPHC · LFA · LEED&nbsp;AP&nbsp;BD+C<br />
+      PMP · Argus · OSHA 30
+    </div>
+  </header>
+
+  <!-- ===================== NOTICE MARQUEE ===================== -->
+  <div class="notice" aria-label="Scrolling notices">
+    <div class="tag">★ NOTICES</div>
+    <div class="track"><div class="scroll" id="marquee"></div></div>
+  </div>
+
+  <!-- ===================== BODY GRID ===================== -->
+  <div class="body-grid">
+
+    <!-- ----------- LEFT NAV ----------- -->
+    <nav class="sidebar" aria-label="Main navigation">
+      <div class="navbox" id="navMenu">
+        <div class="hd">Main Menu</div>
+        <ul class="nav-list" id="navList">
+          <li><a href="#home" data-page="home" class="active">Home / About</a></li>
+          <li><a href="#profile" data-page="profile">Professional History</a></li>
+          <li><a href="#projects" data-page="projects">Projects &amp; Portfolio <span class="new nw">NEW</span></a></li>
+          <li><a href="#credentials" data-page="credentials">Credentials &amp; Education</a></li>
+          <li><a href="#capabilities" data-page="capabilities">Capabilities &amp; Software</a></li>
+          <li><a href="#recognition" data-page="recognition">Recognition &amp; Research</a></li>
+          <li><a href="#downloads" data-page="downloads">C.V. &amp; Portfolio</a></li>
+          <li><a href="#contact" data-page="contact">Contact &amp; Guestbook</a></li>
+          <li><a href="#gallery" data-page="gallery">Photo Gallery</a></li>
+        </ul>
+      </div>
+
+      <div class="navbox">
+        <div class="hd">Visitor Count</div>
+        <div class="widget">
+          <div class="ttl">You are visitor no.</div>
+          <div class="odometer" id="odometer" aria-label="visitor counter"></div>
+          <div style="margin-top:6px;">since 18&nbsp;JUN&nbsp;2018</div>
+        </div>
+      </div>
+
+      <div class="navbox">
+        <div class="hd">Quick Facts</div>
+        <div class="widget">▸ Based in NYC<br />
+▸ $5B+ project leadership<br />
+▸ 65+ sites audited<br />
+▸ 4 languages</div>
+      </div>
+
+      <div class="navbox">
+        <div class="hd">What's New</div>
+        <div class="widget whatsnew">
+          <ul>
+            <li><span class="dt">04 JUN</span> Independent projects now linked <span class="new">NEW</span></li>
+            <li><span class="dt">07 JUN</span> Portal relaunched &amp; redesigned</li>
+            <li><span class="dt">08 JUN</span> Now re-skilling tech capabilities with Claude courses</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="navbox">
+        <a class="mailcta" href="mailto:v.ms@aol.com"><span class="env">✉</span> E-MAIL ME!</a>
+      </div>
+
+      <div class="navbox">
+        <div class="widget">
+          <div class="bestview">◳ Best viewed at 1024 × 768 or higher. Netscape Navigator compatible.</div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ----------- CONTENT ----------- -->
+    <main class="content">
+      <div class="crumbs"><a href="#home" data-page="home" class="crumb-home">MAIN PORTAL</a> <b>»</b> <span id="crumb">HOME</span></div>
+
+      <!-- ========== HOME / ABOUT ========== -->
+      <section class="page active" id="page-home" data-screen-label="Home">
+        <h2><span class="ix">[01]</span> Profile</h2>
+        <p class="lede" style="font-size: 15px">Design &amp; construction management — bringing an architect's eye, an engineer's rigor, and a builder's judgment to the full lifecycle, from concept through closeout &amp; turnover.</p>
+
+        <div class="bannerad">
+          <span class="lt">★ HIRE ME! ★</span>
+          <span class="rt">Available for full-time roles in design &amp; construction management, and owner's representation &mdash; <a href="#contact" data-page="contact">enquire within &raquo;</a></span>
+        </div>
+
+        <div class="about-row">
+          <div class="photo" aria-label="photo placeholder"><span>INSERT<br />PHOTOGRAPH<br />HERE<br />—<br />35 × 45 mm</span></div>
+          <div>
+            <p style="font-weight: 400">I am a Development Project Lead &amp; Owner's Representative based in New York City — a <b>licensed architect</b> (NY #047837 · SC #10503) and (ex-)electronics <b>engineer</b> with <b>10+ years</b> of AEC <b>delivery discipline</b> across the real-estate development lifecycle. I've led key roles on <b>$B+</b> work across <b>design &amp; construction administration</b>, enclosure <b>commissioning</b> &amp; quality assurance, <b>feasibility</b> &amp; due diligence, and owner-side program management.</p>
+            <p>I bring clarity, rigor, and sound judgment to execution as a <b>systems-driven operator</b>, with a bias to anticipate and preempt rather than wait and react. I steer cross-functional teams toward <i style="font-weight: 500">holistic excellence</i> — starting with better questions, tackling root issues, and fast-tracking creative yet rational solutions.</p>
+          </div>
+        </div>
+
+        <h3><span class="sq"></span> By the Numbers</h3>
+        <div class="stats">
+          <div class="stat"><b>$5B+</b><span>PROJECT LEADERSHIP</span></div>
+          <div class="stat"><b>10+</b><span>Years of Project Delivery</span></div>
+          <div class="stat"><b>65+</b><span>Sites Audited</span></div>
+          <div class="stat"><b>1.2M SF</b><span>LARGEST PROJECT — JFK T6</span></div>
+          <div class="stat"><b>Millions</b><span>$ COST SAVINGS &amp; VE REALIZED</span></div>
+        </div>
+
+        <h3><span class="sq"></span> The "<b>Expert-Generalist</b>" Value Proposition</h3>
+        <p>Roughly <b>1 in ~700 AEC professionals</b> is both a licensed architect and an engineer — a number that gets far rarer when you stack on a record of hands-on megaproject delivery. I use that vantage point to reliably drive <b>asymmetric upside</b> for my clients and teams.</p>
+
+        <div class="epigraph">
+          "Architecture is too important to be left to architects alone."
+          <cite>— Lord Norman Foster</cite>
+        </div>
+        <div class="epigraph">
+          "Festina lente." &nbsp;<span class="small">(make haste, slowly)</span><br />
+          "急がば回れ / isogaba maware" &nbsp;<span class="small">(if you are in a hurry, plan to take the long way around)</span><br />
+          "ゆとり / yutori" &nbsp;<span class="small">(room to breathe)</span>
+        </div>
+
+        <h3><span class="sq"></span> Origins</h3>
+        <div class="origins-row">
+          <div class="origins-text">
+            <p>Based in New York; trained as an architect in South Carolina and as an engineer in India; grew up in Dubai; native to Trivandrum/Kerala. And ever curious about the spaces between them.</p>
+          </div>
+          <figure class="worldmap" aria-label="World map marking New York, Dubai, and Kerala">
+            <div class="map-inner">
+              <img src="img/world-map.png" alt="Robinson-projection world map" />
+              <span class="pin pin-lg" style="left:31%; top:34%;" title="New York City">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,2 Q52.5,47.5 98,50 Q52.5,52.5 50,98 Q47.5,52.5 2,50 Q47.5,47.5 50,2 Z" /></svg>
+              </span>
+              <span class="pin pin-md" style="left:59.5%; top:43%;" title="Dubai">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,2 Q52.5,47.5 98,50 Q52.5,52.5 50,98 Q47.5,52.5 2,50 Q47.5,47.5 50,2 Z" /></svg>
+              </span>
+              <span class="pin pin-sm" style="left:66.5%; top:50%;" title="Trivandrum/Kerala">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,2 Q52.5,47.5 98,50 Q52.5,52.5 50,98 Q47.5,52.5 2,50 Q47.5,47.5 50,2 Z" /></svg>
+              </span>
+            </div>
+          </figure>
+        </div>
+
+        <hr class="chisel" />
+
+        <div class="btnrow">
+          <a class="btnlink primary" href="#profile" data-page="profile">▣ View Professional History</a>
+          <a class="btnlink" href="#downloads" data-page="downloads">⤓ Download C.V. (PDF)</a>
+          <a class="btnlink" href="https://heyzine.com/flip-book/699bba09e7.html" target="_blank" rel="noopener">▤ View Portfolio (2025) ↗</a>
+          <a class="btnlink" href="https://www.linkedin.com/in/vmsn/" target="_blank" rel="noopener">in · LinkedIn</a>
+        </div>
+      </section>
+
+      <!-- ========== PROFESSIONAL HISTORY ========== -->
+      <section class="page" id="page-profile" data-screen-label="Professional History">
+        <h2><span class="ix">[02]</span> Professional History</h2>
+        <p class="lede">Selected roles across owner's representation, construction administration, building science, and full-service practice.</p>
+
+        <div class="sectionbar"><span>Record of Engagements</span><span class="mono" style="font-size:11px;">2013 — PRESENT</span></div>
+        <table class="gov">
+          <thead>
+            <tr><th style="width:24%;">Role</th><th style="width:24%;">Organisation</th><th style="width:14%;">Period</th><th>Mandate &amp; Outcomes</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Development Project Lead — Owner's Rep</b> <span class="new green">CURRENT</span></td>
+              <td>5B Solutions LLC <span class="small">(Contract)</span><br /><span class="small">Brooklyn, NY</span></td>
+              <td class="k">Nov 2025–<br />Present</td>
+              <td>First &amp; only employee in a GP/sponsor's PM office overseeing NYC midrise multifamily development ($225M+ development cost led by Ranco Capital) as point-person for GC/design coordination. Ops backbone: Helped save $677K via FFE value engineering; defended pro formas; led adoption of AI-enabled PM workflows.</td>
+            </tr>
+            <tr>
+              <td><b>Project Architect</b> <span class="small">← Lead / Project Coordinator II</span></td>
+              <td>Corgan Associates <span class="small">(Aviation)</span><br /><span class="small">New York, NY</span></td>
+              <td class="k">Mar 2023–<br />Jun 2025</td>
+              <td>Led Construction Contract Administration on <b>JFK Airport Terminal 6</b> (1.2M SF; $4.2B) — part of the largest P3 program in U.S. history — from breaking ground to topping-out. Spearheaded multimillion-dollar savings on steel non-compliance; sole Corgan rep on mission-critical disciplines.</td>
+            </tr>
+            <tr>
+              <td><b>Architect | Design Associate</b></td>
+              <td>Alloy Development<br /><span class="small">Brooklyn, NY</span></td>
+              <td class="k">Jun 2022–<br />Feb 2023</td>
+              <td>CA deliverables &amp; CD bulletins on <b>100 Flatbush Avenue</b> (44 stories; 441 units; $400M) — NYC's first all-electric high-rise, part of The Alloy Block. Redesigned unit/amenity layouts; analysed zoning &amp; energy filings; researched IRA / NYSERDA incentives.</td>
+            </tr>
+            <tr>
+              <td><b>Project Architect | Project Engineer</b></td>
+              <td>Intertek <span class="small">(Building Sciences)</span><br /><span class="small">Lancaster, PA + Travel</span></td>
+              <td class="k">Feb 2021–<br />May 2022</td>
+              <td>Visited <b>65+ sites nationwide</b> as Building Science consultant. Delivered enclosure commissioning (BECx): spec development, design reviews, QA, forensic investigations &amp; performance testing across high-rise, healthcare, higher-ed, aviation &amp; civic sectors.</td>
+            </tr>
+            <tr>
+              <td><b>Architect</b> <span class="small">← Architectural Designer</span></td>
+              <td>LS3P Associates<br /><span class="small">Greenville, SC</span></td>
+              <td class="k">Jun 2018–<br />Jan 2021</td>
+              <td>Full-service practice across the Carolinas while attaining licensure. Projects: EGGER Wood Products factory &amp; office (299K SF; $355M); 11 K-12 schools, 2 new + 9 renovated (620K+ SF; $170M+); Prisma Health MOB; Clemson University renovations.</td>
+            </tr>
+            <tr>
+              <td><b>Internships</b> · <b>Research Asst.</b></td>
+              <td>Synchronicity / Rosenblum&nbsp;Coe · Clemson Univ.<br /><span class="small">Charleston / Clemson, SC</span></td>
+              <td class="k">2016–<br />2018</td>
+              <td>Urban-infill &amp; high-school CDs; NSF-grant pilot research pioneering modular <b>tessellated structural-architectural systems</b> for rapid construction &amp; disassembly.</td>
+            </tr>
+            <tr>
+              <td><b>Business Technology Analyst</b></td>
+              <td>Deloitte Consulting U.S.<br /><span class="small">Bangalore, India</span></td>
+              <td class="k">Aug 2013–<br />May 2015</td>
+              <td>Built ERP business applications as a software developer for Fortune 500 clients in the consumer retail &amp; pharma sectors.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="small">► Full itemised duties, stakeholders &amp; project metrics are detailed in the downloadable C.V. and Professional-History profile.</p>
+      </section>
+
+      <!-- ========== PROJECTS & PORTFOLIO ========== -->
+      <section class="page" id="page-projects" data-screen-label="Projects">
+        <h2><span class="ix">[03]</span> Projects &amp; Portfolio</h2>
+        <p class="lede">Landmark U.S. developments and independent work spanning aviation, luxury residential, industrial, education, and healthcare.</p>
+
+        <h3><span class="sq"></span> Landmark Projects</h3>
+        <div class="thumbs">
+          <div class="thumb"><div class="pic">[ RENDERING — JFK T6 ]</div><div class="cap"><b>JFK Airport Terminal 6</b><span class="m">Queens, NY · 1.2M SF · $4.2B · Aviation P3</span></div></div>
+          <div class="thumb"><div class="pic">[ RENDERING — 100 FLATBUSH ]</div><div class="cap"><b>100 Flatbush Avenue</b><span class="m">The Alloy Block, Brooklyn · 375K SF · $400M · all-electric high-rise</span></div></div>
+          <div class="thumb"><div class="pic">[ PHOTO — EGGER ]</div><div class="cap"><b>EGGER Wood Products</b><span class="m">Lexington, NC · 299K SF · $355M · industrial · commercial</span></div></div>
+          <div class="thumb"><div class="pic">[ PHOTO — K-12 ]</div><div class="cap"><b>Carolina Institutional</b><span class="m">11 schools · 620K+ SF · $170M+ · education · healthcare · civic</span></div></div>
+        </div>
+        <div class="callout">
+          <span class="mk">»</span>
+          <div>The full visual portfolio is maintained as a flip-book.&nbsp;
+            <a href="https://heyzine.com/flip-book/699bba09e7.html" target="_blank" rel="noopener"><b>Open Portfolio Flip-book ↗</b></a>
+            &nbsp;<span class="new">2025</span> <span class="small">(refresh pending — newer work to be added).</span>
+          </div>
+        </div>
+
+        <h3><span class="sq"></span> Independent Projects</h3>
+        <table class="gov">
+          <tbody>
+            <tr>
+              <td class="k" style="width:26%;"><b><a href="https://ownersrep.netlify.app/" target="_blank" rel="noopener">Owner's-Rep Workflow<br />Automation Demo ↗</a></b><br /><span class="small">May 2026–Present</span></td>
+              <td>A daily intelligence pipeline for owner-side program management: a live dashboard app + automated decision-brief emails. Runs AI triage on project data (RFI/submittal logs, budget variance, meeting notes, calendar) to surface emerging risks before they become RFIs, change orders, or delays.<div class="chips"><span class="chip"><b>Claude API</b></span><span class="chip">n8n</span><span class="chip">Google Workspace</span><span class="chip">custom skills files</span></div><div class="btnrow" style="margin:10px 0 2px;"><a class="btnlink primary" href="https://ownersrep.netlify.app/" target="_blank" rel="noopener">▸ Launch Live Demo ↗</a></div></td>
+            </tr>
+            <tr>
+              <td class="k"><b>OneLIC — 149-Unit<br />Development Feasibility Study</b><br /><span class="small">Oct–Nov 2025</span></td>
+              <td><a href="https://1drv.ms/p/c/b10584de42645bb7/IQAtDro7K8RbTLZTcuSaB7-aAfHi4lVf6pANO89h2IIK4bM?e=IdMKsL" target="_blank" rel="noopener">Feasibility deck</a> &amp; <a href="https://1drv.ms/x/c/b10584de42645bb7/IQA4AVyYt8CESJBoXBDAbvp8AbSidyu9n0875JmUOjO2_HU?e=rVWMGX" target="_blank" rel="noopener">financial model</a> with sensitivity-matrix analysis. Stress-tested the pro forma across rezoning/ULURP, FAR &amp; tax-abatement incentives, clean-energy financing, construction efficiency, and capital-stack optimisation.<div class="chips"><span class="chip">DCF model</span><span class="chip">Argus</span><span class="chip">NOI / lender KPIs</span><span class="chip">capital stack</span></div><div class="btnrow" style="margin:10px 0 2px;"><a class="btnlink" href="https://1drv.ms/p/c/b10584de42645bb7/IQAtDro7K8RbTLZTcuSaB7-aAfHi4lVf6pANO89h2IIK4bM?e=IdMKsL" target="_blank" rel="noopener">▸ View Feasibility Deck ↗</a><a class="btnlink" href="https://1drv.ms/x/c/b10584de42645bb7/IQA4AVyYt8CESJBoXBDAbvp8AbSidyu9n0875JmUOjO2_HU?e=rVWMGX" target="_blank" rel="noopener">▸ Open Financial Model ↗</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ========== CREDENTIALS & EDUCATION ========== -->
+      <section class="page" id="page-credentials" data-screen-label="Credentials">
+        <h2><span class="ix">[04]</span> Credentials &amp; Education</h2>
+        <p class="lede">Licensure, professional certifications, formal education, and languages — verifiable and current.</p>
+
+        <h3><span class="sq"></span> Licensure &amp; Certifications</h3>
+        <dl class="spec">
+          <dt>Architecture</dt><dd>Registered Architect — <b>New York #047837 · South Carolina #10503</b> · AIA · NCARB Certificate (2020)</dd>
+          <dt>Project Mgmt</dt><dd>PMP — Project Management Professional (2025)</dd>
+          <dt>Sustainability</dt><dd>CPHC (Certified Passive House Consultant) · LFA (Living Future Accredited, 2025) · LEED AP BD+C (2019)</dd>
+          <dt>Real Estate</dt><dd>Argus Enterprise ASC — financial modelling &amp; valuation (2025)</dd>
+          <dt>Safety</dt><dd>OSHA 30 (2021)</dd>
+        </dl>
+
+        <h3><span class="sq"></span> Education</h3>
+        <table class="gov">
+          <thead><tr><th style="width:34%;">Institution</th><th>Programme</th><th style="width:16%;">Years</th></tr></thead>
+          <tbody>
+            <tr><td><b>Clemson University</b><br /><span class="small">South Carolina, U.S.</span></td><td>Master of Architecture <span class="small">(Full Merit Fellowship)</span></td><td class="k">2015–2018</td></tr>
+            <tr><td><b>NIT Calicut</b><br /><span class="small">National Institute of Technology, India</span></td><td>Bachelor of Technology, Electronics &amp; Communication Engineering</td><td class="k">2009–2013</td></tr>
+            <tr><td><b>The Indian High School</b><br /><span class="small">Dubai, UAE</span></td><td>Primary &amp; Secondary Education</td><td class="k">1997–2007</td></tr>
+          </tbody>
+        </table>
+
+        <h3><span class="sq"></span> Languages</h3>
+        <div class="chips">
+          <span class="chip"><b>English</b> — fluent</span>
+          <span class="chip"><b>Malayalam</b> — native</span>
+          <span class="chip"><b>Hindi</b> — intermediate</span>
+          <span class="chip"><b>Arabic</b> — basic</span>
+        </div>
+      </section>
+
+      <!-- ========== CAPABILITIES ========== -->
+      <section class="page" id="page-capabilities" data-screen-label="Capabilities">
+        <h2><span class="ix">[05]</span> Capabilities &amp; Software</h2>
+        <p class="lede">A cross-domain toolkit spanning execution, design &amp; construction, development feasibility, and sustainability.</p>
+
+        <h3><span class="sq"></span> Project Execution</h3>
+        <ul class="tick">
+          <li>Risk Management &amp; Agility · Stakeholder Engagement · Conflict Resolution</li>
+          <li>Cost &amp; Schedule Management · Delegation &amp; Supervision</li>
+          <li>Systems Thinking &amp; Standards Development</li>
+        </ul>
+        <h3><span class="sq"></span> Design &amp; Construction</h3>
+        <ul class="tick">
+          <li>Programme Analysis (NYC Zoning, Local Laws) · Code due diligence</li>
+          <li>Filing &amp; Permitting · Technical QC &amp; Spec Reviews</li>
+          <li>Assemblies &amp; Systems · Presentation &amp; Storytelling</li>
+        </ul>
+        <h3><span class="sq"></span> Development Feasibility</h3>
+        <ul class="tick">
+          <li>Bid Leveling, Vendor negotiation &amp; Value Engineering</li>
+          <li>Rezoning / Policy incentives · Tax-abatement Strategy</li>
+          <li>DCF Financial Modelling &amp; Property Valuation (Argus certified)</li>
+          <li>Pro forma Optimization · Investment Sensitivity Analysis</li>
+        </ul>
+        <h3><span class="sq"></span> Sustainability</h3>
+        <ul class="tick">
+          <li>Electrification · Passive House · Zero Energy / Zero Carbon · Living Building Standards</li>
+        </ul>
+
+        <div class="sectionbar"><span>Software &amp; Tooling</span></div>
+        <div class="chips" style="margin-top:10px;">
+          <span class="chip">Bluebeam Revu</span><span class="chip">Revit / ACC</span><span class="chip">Procore</span><span class="chip">PlanGrid</span><span class="chip">Navisworks</span><span class="chip">AutoCAD</span><span class="chip">Rhino</span><span class="chip">Enscape</span><span class="chip">Newforma</span><span class="chip">MS Project</span><span class="chip">Deltek ERP</span><span class="chip">Power BI</span><span class="chip">Adobe CC</span><span class="chip"><b>Claude API</b></span><span class="chip">n8n / low-code</span><span class="chip">Python</span><span class="chip">C++</span>
+        </div>
+      </section>
+
+      <!-- ========== RECOGNITION ========== -->
+      <section class="page" id="page-recognition" data-screen-label="Recognition">
+        <h2><span class="ix">[06]</span> Recognition &amp; Research</h2>
+        <p class="lede">Scholarship, leadership, and published work across architecture and engineering.</p>
+
+        <h3><span class="sq"></span> Achievements &amp; Scholarship</h3>
+        <ul class="tick">
+          <li><b>Clemson University:</b> Thomas B. Kendrick, Jr. Full Merit Fellowship (2015–17) · H.C. &amp; L.C. Mickel Endowment (2016) · Florence Mauboules Charitable Trust Award (2016)</li>
+          <li><b>NIT Calicut:</b> 9.2/10 Math GPA (2013) | <b>GRE:</b> &gt;98th percentile, Quantitative Reasoning (2014)</li>
+          <li><b>All-India Engineering Entrance Exam:</b> 99.6 percentile rank (2009)</li>
+        </ul>
+
+        <h3><span class="sq"></span> Leadership &amp; Volunteering</h3>
+        <ul class="tick">
+          <li>Authored questions for the national ARE architect Practice-Management exam · NCARB FY22 ARE 5.0 Exam Item Committee (2021–22)</li>
+          <li>Mentored ARE candidates &amp; international architecture students · Young Architect Academy (2018–20)</li>
+          <li>Secretary, Clemson International Student Association (2016–17)</li>
+          <li>Design Lead, TEDxNITCalicut organising team (2011–12)</li>
+        </ul>
+
+        <h3><span class="sq"></span> Published Work</h3>
+        <ul class="tick">
+          <li>Engineering thesis — "Artificial Neural Networks for License-Plate Image Recognition Systems" (2013)</li>
+          <li>Research &amp; experimental contribution — "Tessellated Structural-Architectural Systems for Rapid Construction, Repair, and Disassembly," NSF grant #1762899 (2016–17)</li>
+          <li>Architectural photo-blog — NYC &amp; LA (2016–17)</li>
+        </ul>
+      </section>
+
+      <!-- ========== DOWNLOADS ========== -->
+      <section class="page" id="page-downloads" data-screen-label="Downloads">
+        <h2><span class="ix">[07]</span> Downloads</h2>
+        <p class="lede">Official documents, available for download in Portable Document Format.</p>
+
+        <table class="gov">
+          <thead><tr><th>Document</th><th style="width:14%;">Format</th><th style="width:18%;">Action</th></tr></thead>
+          <tbody>
+            <tr><td><b>Curriculum Vitae</b> — full professional history <span class="new">PDF</span></td><td class="k">PDF (3 pages)</td><td><a class="btnlink" href="../../cv/" target="_blank" rel="noopener">⤓ Download</a></td></tr>
+            <tr><td><b>Interactive Portfolio (2025)</b> — flip-book (external)</td><td class="k">WEB (80 pages)</td><td><a class="btnlink" href="https://heyzine.com/flip-book/699bba09e7.html" target="_blank" rel="noopener">Open ↗</a></td></tr>
+          </tbody>
+        </table>
+        <p class="small">► Documents are provided as-is for professional review. For the most current C.V., contact directly.</p>
+      </section>
+
+      <!-- ========== CONTACT & GUESTBOOK ========== -->
+      <section class="page" id="page-contact" data-screen-label="Contact">
+        <h2><span class="ix">[08]</span> Contact &amp; Guestbook</h2>
+        <p class="lede" style="width: 455px">For design &amp; construction management and project delivery roles.</p>
+
+        <h3><span class="sq"></span> Official Contact</h3>
+        <dl class="spec">
+          <dt>E-mail</dt><dd><a href="mailto:v.ms@aol.com">v.ms@aol.com</a></dd>
+          <dt>Telephone</dt><dd><a href="tel:+12128482002">+1 212-848-2002</a></dd>
+          <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/vmsn/" target="_blank" rel="noopener">linkedin.com/in/vmsn ↗</a></dd>
+          <dt>Substack</dt><dd><a href="https://substack.com/@bureau" target="_blank" rel="noopener">@bureau ↗</a></dd>
+          <dt>Location</dt><dd>New York City, NY, U.S.A.</dd>
+          <dt>Availability</dt><dd>Full-time roles in design &amp; construction management, and owner's representation. <span class="new green">OPEN</span></dd>
+        </dl>
+
+        <h3><span class="sq"></span> Sign the Guestbook</h3>
+        <p class="small" style="font-size: 12px">[this doesn't really work since I didn't build the backend]</p>
+        <form class="gb-form" id="gbForm">
+          <div><label for="gbName">NAME / ORGANISATION</label><input id="gbName" maxlength="60" placeholder="e.g. Jane Doe, Acme Developers" required /></div>
+          <div><label for="gbMsg">MESSAGE</label><textarea id="gbMsg" maxlength="240" placeholder="Leave a note…" required></textarea></div>
+          <div><button class="btn primary" type="submit">✎ Sign Guestbook</button></div>
+        </form>
+        <ul class="gb-list" id="gbList"></ul>
+        <p class="thankyou">thank you. come again.</p>
+      </section>
+
+      <!-- ========== GALLERY (UNDER CONSTRUCTION) ========== -->
+      <section class="page" id="page-gallery" data-screen-label="Gallery">
+        <div class="construction">
+          <h2>Photo Gallery</h2>
+          <div class="bar"></div>
+          <p class="mono blinktxt">[ THIS PAGE IS UNDER CONSTRUCTION ]</p>
+          <span class="cones">🚧 👷 🚧</span>
+          <p>A gallery of <a href="https://vgud.tumblr.com/" target="_blank" rel="noopener">architectural photography (NYC &amp; LA)</a> is being prepared.<br />Please check back soon, or view the <a href="#projects" data-page="projects">Projects &amp; Portfolio</a> in the meantime.</p>
+          <p class="small">Pardon our dust — site maintained by hand.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="links civic" style="font-size:11px;">
+      <a class="award b3" href="#contact" data-page="contact" style="float:right; margin-top:-3px;">★ SIGN GUESTBOOK ★</a>
+      <a href="#home" data-page="home">Home</a>·
+      <a href="#profile" data-page="profile">History</a>·
+      <a href="#projects" data-page="projects">Projects</a>·
+      <a href="#credentials" data-page="credentials">Credentials</a>·
+      <a href="#downloads" data-page="downloads">Downloads</a>·
+      <a href="#contact" data-page="contact">Contact</a>·
+      <a href="https://www.linkedin.com/in/vmsn/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="statusbar">
+      <span class="seg"><span class="dot"></span> SITE STATUS: OPERATIONAL</span>
+      <span class="seg" id="lastUpdated">LAST UPDATED: 03 JUN 2026</span>
+      <span class="seg">© <span id="year"></span> VISHNU M.S. NĀIR · ALL RIGHTS RESERVED</span>
+      <span class="seg">VIBE-CODED WITH CLAUDE</span>
+    </div>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
