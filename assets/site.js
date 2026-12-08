@@ -799,7 +799,7 @@
         }
       }
       const w = 3500 + Math.pow(Math.random(), 1.6) * 9500;
-      timers[s] = setTimeout(() => burster(s), t + w * (hover ? .45 : 1));
+      timers[s] = setTimeout(() => burster(s), t + w);
     };
     const steady = () => {
       /* steady tick lingers long enough to read: block, the next quote's letter in its place, block */
@@ -807,7 +807,7 @@
         const j = pick();
         if (j >= 0) flicker(j, [rpx(), { ch: Q[nxt].b[j], d: 220 + Math.random() * 160 }, rpx()], 70, 110);
       }
-      timers[2] = setTimeout(steady, (1400 + Math.random() * 1000) * (hover ? .6 : 1));
+      timers[2] = setTimeout(steady, 1400 + Math.random() * 1000);
     };
     const next = () => {
       if (busy) return;
@@ -849,7 +849,7 @@
     card.addEventListener('click', next);
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
     if (RM) return;
-    card.addEventListener('pointerenter', () => { hover = true; clearTimeout(timers[0]); burster(0); });
+    /* same calm rhythm with or without the pointer on the card: the pointer cursor already signals it is clickable */
     card.addEventListener('pointerleave', () => { hover = false; });
     timers[0] = setTimeout(() => burster(0), 500 + Math.random() * 2500);
     timers[1] = setTimeout(() => burster(1), 900 + Math.random() * 3500);

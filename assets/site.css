@@ -102,15 +102,16 @@ main { padding-top: 64px; }
 #history .display .ln:nth-child(2) { position: relative; left: -.568em; }
 #credentials .display { line-height: .726; }
 #credentials .display .ln:nth-child(2) { position: relative; left: -.07em; }
-/* lines offset so the left legs of the three A's run along one slant */
+/* lines offset so the left legs of the three A's run along one slant (the A's own leg angle), and the
+   three full stops along another; word spacing per line takes up the difference. Measured in Chrome. */
 .hero .display { font-size: clamp(31px, 5.7vw, 86px); }
 .hero .cropbox { width: calc(100% - 40px); max-width: var(--frame); padding-left: 0; padding-right: 0; }
 .hero .desk { margin-bottom: 102px; }
 .hero { padding-bottom: 26px; }
 .hero .byline { margin-top: 4px; }   /* crop marks line up with the banner edges */   /* hero headline at 80% of the other display heads */
-.hero .display .ln:nth-child(1) { position: relative; left: .115em; word-spacing: .16em; }
-.hero .display .ln:nth-child(2) { position: relative; left: .055em; word-spacing: .1635em; }
-.hero .display .ln:nth-child(3) { position: relative; left: 0; word-spacing: -.015em; }
+.hero .display .ln:nth-child(1) { position: relative; left: .1383em; word-spacing: .1367em; }
+.hero .display .ln:nth-child(2) { position: relative; left: .0593em; word-spacing: .1751em; }
+.hero .display .ln:nth-child(3) { position: relative; left: -.0197em; word-spacing: .0047em; }
 
 /* crop marks */
 .cropbox { position: relative; max-width: var(--wide); margin: 0 auto; padding: 30px 20px 34px; }
