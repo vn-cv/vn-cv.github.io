@@ -413,9 +413,10 @@
   const WOBBLE = new Set(['terminal', 'highrise', 'factory']);
   const makeWobble = (entries) => {
     const polys = entries.map(toPoly);
-    let sx = 0, sy = 0, n = 0;
-    polys.forEach(pl => pl.p.forEach(([x, y]) => { sx += x; sy += y; n++; }));
-    const cx = sx / n, cy = sy / n, AMP = 3 * Math.PI / 180, PER = 16;
+    // turn about the middle of the footprint's bounding box (not the vertex average, which leans toward detailed outlines)
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    polys.forEach(pl => pl.p.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, AMP = 3 * Math.PI / 180, PER = 16;
     const rot = (a) => {
       const c = Math.cos(a), s = Math.sin(a);
       return polys.map(pl => ({ p: pl.p.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]), z: pl.z, h: pl.h }));
@@ -494,10 +495,13 @@
   }
 
   function axons() {
-    const P = (x, y, z) => [(x - y) * C30, (x + y) * S30 - z];
-    const edges = (list) => {
+    /* axonometric view; el is the camera's elevation (the default 35.26° gives the classic 30° axon) */
+    const EL0 = Math.atan(1 / Math.SQRT2), SK = C30 * Math.SQRT2;
+    const proj = (el) => { const sy = C30 * Math.sin(el), sz = SK * Math.cos(el); return (x, y, z) => [(x - y) * C30, (x + y) * sy - z * sz]; };
+    const P0 = proj(EL0);
+    const edges = (list, P) => {
       const lines = [];
-      list.map(toPoly).forEach(pl => {
+      list.forEach(pl => {
         const n = pl.p.length, lo = pl.p.map(([x, y]) => P(x, y, pl.z)), hi = pl.p.map(([x, y]) => P(x, y, pl.z + pl.h));
         for (let i = 0; i < n; i++) {
           const j = (i + 1) % n;
@@ -507,43 +511,100 @@
       });
       return lines;
     };
+    /* exhibits A, B, D, E answer the pointer the way the footer model does: moving left/right turns the model and it
+       keeps that turn, resuming its slow wobble around it; moving up/down tilts it, and the tilt eases back once the
+       pointer leaves the plate. Exhibit C (the plan) keeps its own pan. */
+    const TURN = new Set(['terminal', 'highrise', 'factory', 'campus']);
+    const AMP = 3 * Math.PI / 180, PER = 16;
     $$('canvas.axon').forEach(cv => {
       if (cv.dataset.massing === 'clinicplan') return;
       const kind = cv.dataset.massing, pad = cv.dataset.pad ? +cv.dataset.pad : .14;
       const make = () => DYN[kind] ? DYN[kind]() : makeWobble(MASSING[kind] || []);
-      let model = make(), vb;
-      const frameModel = () => {
-        const fp = model.field.map(q => P(...q)), xs = fp.map(q => q[0]), ys = fp.map(q => q[1]);
+      const turns = TURN.has(kind) && !RM;
+      const view = { yaw: 0, el: EL0, vYaw: 0, vEl: 0, over: false, lx: 0, ly: 0 };
+      let model = make(), vb, cx = 0, cy = 0, cz = 0;
+      // pivot: middle of the footprint's bounding box, half way up
+      const centre = () => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; model.field.forEach(([x, y, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }); cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; cz = (z0 + z1) / 2; };
+      // extra turn on top of the model's own motion; the campus has none of its own, so it gets the same ±3° wobble here
+      const extra = (now) => view.yaw + (kind === 'campus' && !RM ? AMP * Math.sin(now / 1000 * 2 * Math.PI / PER) : 0);
+      const turn = (a) => { const c = Math.cos(a), s = Math.sin(a); return ([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]; };
+      const bounds = (a, el) => {
+        const P = proj(el), r = turn(a), fp = [];
+        const amps = kind === 'campus' ? [-AMP, 0, AMP] : [0];
+        amps.forEach(d => { const rr = turn(a + d); model.field.forEach(([x, y, z]) => { const [u, v] = rr([x, y]); fp.push(P(u, v, z)); }); });
+        const xs = fp.map(q => q[0]), ys = fp.map(q => q[1]);
         const b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], k = model.pad ?? pad;
         const pw = (b[2] - b[0]) * k, ph = (b[3] - b[1]) * k;
-        vb = [b[0] - pw, b[1] - ph, b[2] - b[0] + pw * 2, b[3] - b[1] + ph * 2];
+        return [b[0] - pw, b[1] - ph, b[2] - b[0] + pw * 2, b[3] - b[1] + ph * 2];
+      };
+      // framed once, at the default view: turning and tilting happen in place at a fixed zoom
+      const frameModel = () => {
+        centre(); vb = bounds(0, EL0);
+        if (!turns) return;
+        // centre the frame on the pivot, so the model turns about the middle of its plate
+        const [px, py] = P0(cx, cy, cz), hw = Math.max(px - vb[0], vb[0] + vb[2] - px), hh = Math.max(py - vb[1], vb[1] + vb[3] - py);
+        vb = [px - hw, py - hh, hw * 2, hh * 2];
       };
       frameModel();
       const g = cv.getContext('2d');
       let W = 0, dpr = 1, H = 0, shown = null;
       const size = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
-      const draw = (boxes) => {
+      const draw = (boxes, now = performance.now()) => {
         if (!W) return;
-        shown = boxes || shown || model.frame(performance.now());
+        shown = boxes || shown || model.frame(now);
+        const r = turn(extra(now)), P = turns ? proj(view.el) : P0;
+        const polys = shown.map(toPoly).map(pl => (turns || kind === 'campus') ? { p: pl.p.map(r), z: pl.z, h: pl.h } : pl);
+        // keep the model's centre on the same spot whatever the tilt
+        const c0 = P0(cx, cy, cz), c1 = P(cx, cy, cz), tx = c0[0] - c1[0], ty = c0[1] - c1[1];
         const cell = Math.max(1, Math.round(1.1 * dpr));
         const k = Math.min(W / vb[2], H / vb[3]) * dpr / cell;
         const ox = (cv.width / cell - vb[2] * k) / 2 - vb[0] * k, oy = (cv.height / cell - vb[3] * k) / 2 - vb[1] * k;
         g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = INK;
-        edges(shown).forEach(([a, b, dashed]) => pxLine(g, a[0] * k + ox, a[1] * k + oy, b[0] * k + ox, b[1] * k + oy, cell, dashed ? .35 : .72, dashed));
+        edges(polys, P).forEach(([a, b, dashed]) => pxLine(g, (a[0] + tx) * k + ox, (a[1] + ty) * k + oy, (b[0] + tx) * k + ox, (b[1] + ty) * k + oy, cell, dashed ? .35 : .72, dashed));
       };
       size(); draw();
       new ResizeObserver(() => { size(); draw(); }).observe(cv);
-      if (DYN[kind]) cv.closest('.plate')?.addEventListener('click', () => { model = make(); frameModel(); draw(model.frame(performance.now())); });
+      const plate = cv.closest('.plate');
+      if (DYN[kind] && plate) {
+        /* a click on the drawing makes a new set. Inside an exhibit the whole panel captures the pointer for dragging,
+           so the click lands on the panel: check it fell on the drawing and that the pointer didn't travel (a drag) */
+        let down = null;
+        plate.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+        (cv.closest('.exhibit') || plate).addEventListener('click', e => {
+          const r = plate.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+          if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+          model = make(); frameModel(); draw(model.frame(performance.now()));
+        });
+      }
       if (RM) return;
-      // state updates at ~25 fps; everything but the skyline redraws every 260 ms for a stepped look
+      if (turns && plate) {
+        plate.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          if (!view.over) { view.over = true; view.lx = e.clientX; view.ly = e.clientY; }
+          const mdx = e.clientX - view.lx, mdy = e.clientY - view.ly;
+          view.vYaw -= mdx * .00042; view.vEl += mdy * .00045;     // same feel as the footer model
+          view.lx = e.clientX; view.ly = e.clientY;
+        }, { passive: true });
+        plate.addEventListener('pointerleave', () => { view.over = false; });
+      }
+      // state updates at ~25 fps; everything but the skyline redraws every 260 ms for a stepped look,
+      // and at full rate while the view is turning or tilting
       const STEP = kind === 'skyline' ? 0 : 260;
       let on = false, last = 0, lastDraw = 0;
       new IntersectionObserver(es => es.forEach(e => on = e.isIntersecting)).observe(cv);
       (function loop(now) {
-        if (on && now - last > 40) {
+        let moving = false;
+        if (turns && on) {
+          view.yaw += view.vYaw; view.el += view.vEl; view.vYaw *= .9; view.vEl *= .9;
+          view.el = Math.max(0, Math.min(Math.PI / 2 - .03, view.el));   // from eye level (horizontal) to almost straight down
+          if (!view.over) view.el = EL0 + (view.el - EL0) * .992;   // the tilt settles back once the pointer has left
+          moving = Math.abs(view.vYaw) + Math.abs(view.vEl) > 1e-4 || Math.abs(view.el - EL0) > .002;
+        }
+        if (on && now - last > (moving ? 16 : 40)) {
           last = now;
           const boxes = model.frame(now);
-          if (now - lastDraw >= STEP && !scrolling()) { lastDraw = now; draw(boxes); }
+          if (now - lastDraw >= (moving ? 16 : STEP) && !scrolling()) { lastDraw = now; draw(boxes, now); }
         }
         requestAnimationFrame(loop);
       })(performance.now());
@@ -875,9 +936,10 @@
     ind.className = 'ex-ind'; ind.setAttribute('aria-hidden', 'true'); inn.className = 'ex-ind-in'; ind.appendChild(inn);
     if (pager) pager.appendChild(ind);
     const copy = () => { inn.innerHTML = btns.map(b => '<b style="left:' + b.offsetLeft + 'px;width:' + b.offsetWidth + 'px">' + b.textContent + '</b>').join(''); };
-    let curK = -1;
+    let curK = -1, lock = -1;   // lock: the letter just clicked; the box goes there at once instead of following the scroll
     const mark = () => {
-      const k = near(); if (k === curK || !btns[k]) return; const first = curK < 0; curK = k;
+      if (lock >= 0 && near() === lock) lock = -1;            // arrived: follow the scroll again
+      const k = lock >= 0 ? lock : near(); if (k === curK || !btns[k]) return; const first = curK < 0; curK = k;
       if (first) { ind.style.transition = inn.style.transition = 'none'; copy(); }
       btns.forEach((b, i) => b.classList.toggle('on', i === k));
       ind.style.width = btns[k].offsetWidth + 'px'; ind.style.transform = 'translateX(' + btns[k].offsetLeft + 'px)';
@@ -904,14 +966,21 @@
     const springTo = (to) => { T = clamp(to); if (RM) { x = T; vx = 0; mode = 'rest'; paint(); return; } mode = 'spring'; run(); };
     const nudge = (dir) => { if (RM) return; T = clamp(x); vx += dir * .55; mode = 'spring'; run(); };
     strip.addEventListener('scroll', () => { if (mode === 'rest' && !drag) { x = T = strip.scrollLeft; mark(); } }, { passive: true });
-    btns.forEach(b => b.addEventListener('click', () => springTo(stops()[+b.dataset.i])));
+    const go = (i) => { lock = i; mark(); springTo(stops()[i]); };
+    btns.forEach(b => b.addEventListener('click', () => go(+b.dataset.i)));
+    // any hand on the track (drag or wheel) hands the box back to the scroll position
+    strip.addEventListener('pointerdown', () => { lock = -1; }, true);
+    strip.addEventListener('wheel', () => { if (lock >= 0) { lock = -1; mark(); } }, { passive: true, capture: true });
     strip.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); springTo(stops()[Math.min(cards.length - 1, near() + 1)]); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); springTo(stops()[Math.max(0, near() - 1)]); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(cards.length - 1, (lock >= 0 ? lock : near()) + 1)); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, (lock >= 0 ? lock : near()) - 1)); }
     });
-    $$('.plate', strip).forEach(pl => {
+    // the whole exhibit panel drags the track, not just its drawing; links inside keep working as links
+    // …except over links and text, which keep their usual click and text selection
+    const EX_TEXT = 'a, button, .ex-txt h3, .ex-txt p, .ex-txt .where, .ex-txt dt, .ex-txt dd, figcaption';
+    $$('.exhibit', strip).forEach(pl => {
       pl.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest(EX_TEXT)) return;
         e.preventDefault(); cancelAnimationFrame(raf); raf = 0; mode = 'drag'; vx = 0;
         drag = { sx: e.clientX, x0: x, lx: e.clientX, lt: e.timeStamp, v: 0, id: e.pointerId };
         pl.setPointerCapture(e.pointerId); strip.classList.add('dragging');

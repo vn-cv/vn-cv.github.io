@@ -493,8 +493,10 @@ p.lead.bio { max-width: 28em; text-wrap: pretty; }
 }
 /* exhibit cards follow the elastic overshoot; the drawings can be dragged */
 .exhibits-wrap .exhibit { transform: translateX(var(--bx, 0px)); }
-.exhibits-wrap .exhibits.js-roll .plate { cursor: grab; }
-.exhibits-wrap .exhibits.dragging, .exhibits-wrap .exhibits.dragging .plate { cursor: grabbing; user-select: none; }
+.exhibits-wrap .exhibits.js-roll .exhibit { cursor: grab; }   /* the whole panel drags; links keep the pointer hand */
+.exhibits-wrap .exhibits.dragging, .exhibits-wrap .exhibits.dragging .exhibit, .exhibits-wrap .exhibits.dragging .exhibit * { cursor: grabbing; user-select: none; }
+.exhibits-wrap .exhibits.js-roll .exhibit :is(.ex-txt h3, .ex-txt p, .ex-txt .where, .ex-txt dt, .ex-txt dd, figcaption) { cursor: text; }   /* text selects as usual */
+.exhibits-wrap .exhibits.js-roll .exhibit a { cursor: pointer; }
 
 /* history: the headline and its crop marks hold at the top while the record scrolls beneath, then leave with the section */
 body { --page: var(--teal); }
