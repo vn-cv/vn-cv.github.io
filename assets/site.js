@@ -84,7 +84,8 @@
   /* windows drag by their title bar (desktop); double-click the bar to reset */
   function draggables() {
     let z = 20;
-    $$('.win').filter(w => !w.closest('#boot') && !w.classList.contains('end-dialog')).forEach(win => {
+    // exhibit panels are left out: their title bar pans the carousel like the rest of the panel
+    $$('.win').filter(w => !w.closest('#boot') && !w.classList.contains('end-dialog') && !w.classList.contains('exhibit')).forEach(win => {
       const bar = $('.win-t', win); if (!bar) return;
       win.classList.add('dragx');
       let dx = 0, dy = 0;
@@ -742,13 +743,16 @@
   function quotes() {
     const box = $('.quotes'); if (!box) return;
     const nests = $$(':scope > .nest', box); if (nests.length < 2) return;
-    const Q = nests.map(n => ({ l: $('.label', n).textContent, b: $('h3', n).textContent }));
+    const Q = nests.map(n => ({ l: $('.label', n).textContent, b: $('h3', n).textContent, open: !n.hasAttribute('data-noopen') }));
     nests.slice(1).forEach(n => n.remove());
     const card = nests[0], lab = $('.label', card), h = $('h3', card);
     card.classList.add('qcard'); card.tabIndex = 0; card.setAttribute('role', 'button');
     h.setAttribute('aria-hidden', 'true'); lab.setAttribute('aria-hidden', 'true');
     const live = document.createElement('span'); live.className = 'vh'; live.setAttribute('aria-live', 'polite'); card.appendChild(live);
-    let cur = Math.random() * Q.length | 0, busy = false, hover = false;
+    // the opening quote is random, but never one marked data-noopen
+    const openers = Q.map((q, i) => q.open ? i : -1).filter(i => i >= 0);
+    let cur = openers.length ? openers[Math.random() * openers.length | 0] : 0, busy = false, hover = false;
+    const recent = [cur];   // the last three quotes shown; the next pick avoids all of them
     lab.textContent = Q[cur].l;   // a random quote greets each visit
     const GL = '▓▒░█▌▐▀▄#/\\_=+*<>';
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -799,7 +803,11 @@
       for (let j = 0; j < nt.length; j++) if (nt[j] !== ' ' && !(under[j] >= 0 && ct[under[j]] === nt[j])) cand.push(j);
       flick.clear();
     };
-    const pickNext = () => { let n = cur; while (n === cur) n = Math.random() * Q.length | 0; nxt = n; layout(); };
+    const pickNext = () => {
+      let pool = Q.map((_, i) => i).filter(i => !recent.includes(i));
+      if (!pool.length) pool = Q.map((_, i) => i).filter(i => i !== cur);
+      nxt = pool[Math.random() * pool.length | 0]; layout();
+    };
     const PX = '░▒▓█';
     /* all sources share one redraw per frame, however many letters changed in it */
     let queued = false;
@@ -874,7 +882,7 @@
       if (busy) return;
       const n = nxt; flick.clear(); ov.textContent = '';
       const from = Q[cur].b, to = Q[n].b;
-      cur = n; live.textContent = Q[n].l + ': ' + to;
+      cur = n; recent.push(n); if (recent.length > 3) recent.shift(); live.textContent = Q[n].l + ': ' + to;
       if (RM) { lab.textContent = Q[n].l; set(to); pickNext(); return; }
       /* a quick left-to-right sweep: each letter swaps to the new quote's in turn, and only about one
          in three passes through a single pixel block on the way, so it reads as a clean, snappy change */

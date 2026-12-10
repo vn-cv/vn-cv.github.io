@@ -137,7 +137,8 @@ main { padding-top: 64px; }
 .block:has(> .nest) { padding-bottom: 20px; }
 .block > .nest:not(:has(~ .nest)) { margin-bottom: 0; }
 .block-cont { position: relative; margin-top: 18px; }
-.quotes > .label { margin-bottom: 18px; }   /* Ideas label sits close to the quote below it */
+.quotes > .label { margin-bottom: 18px; }
+.quotes > .label .shuf { display: inline-block; vertical-align: baseline; margin-left: 4px; overflow: visible; }   /* hint: click the quote for another */   /* Ideas label sits close to the quote below it */
 .label { font: 500 10px/1.25 var(--mono); letter-spacing: .02em; margin: 0 0 38px; }
 .label b { font-weight: 700; }
 .label.tagline { margin: 12px 0 0; }
