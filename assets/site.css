@@ -408,6 +408,7 @@ mark {
   .pair { grid-template-columns: 1fr; }
 }
 .chip.inl { margin-left: 6px; vertical-align: 2px; text-decoration: none; }
+br + .chip.inl { margin-left: 0; }   /* a link chip that starts its own line sits flush with the text above */
 /* Fig. 1 beside the value proposition */
 .vp { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 8px; margin-top: 56px; align-items: start; }
 .vp .fig { margin: 0; }
