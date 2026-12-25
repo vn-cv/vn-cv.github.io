@@ -9,6 +9,7 @@
   --win: #E3E3E1;
   --ink: rgba(30, 30, 30, .86);
   --ink1: #1E1E1E;
+  --slate: #303030;   /* headlines and the quote band */
   --hl: #F2707F;
 
   --sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -85,7 +86,7 @@ main { padding-top: 64px; }
   line-height: .8;
   letter-spacing: -.035em;
   text-align: center;
-  color: var(--ink);
+  color: var(--slate);
   margin: 0;
 }
 .display-mid { font-size: clamp(37px, 6.34vw, 102px); margin: 0 auto; }
@@ -528,7 +529,8 @@ body[data-bg="ink"]   { --page: var(--ink1); }
 .card-mid .mono { font-size: calc(10.5px * var(--cs, 1)); white-space: nowrap; }
 html { overflow-anchor: none; }   /* the held sections adjust the scroll themselves */
 /* the hero sheet and Fig. 1 answer the pointer, like Life 2.0: same crosshair as the hint */
-.win-banner .plate, .vp .plate-wide { cursor: crosshair; }
+.win-banner .plate { cursor: pointer; }   /* a click plans a new city */
+.vp .plate-wide { cursor: crosshair; }
 /* footer model answers the pointer; licence numbers never split from their brackets */
 #wire { cursor: crosshair; }
 .nw { white-space: nowrap; }
@@ -553,6 +555,7 @@ body[data-bg="ink"] .end { --fg: var(--white); --fg8: rgba(254,254,254,.8); --fg
 .end .cm, .end .faq .q, .end .faq summary i, .end .faq summary i::after, .end .seal-w { transition: border-color .3s cubic-bezier(.45, 0, .55, 1), transform .35s var(--ease); }
 .end { color: var(--fg); }
 .end .display { color: var(--fg); }
+body:not([data-bg="ink"]) .end .display { color: var(--slate); }
 .end .cm { border-color: var(--fg7); }
 .end .orn { color: var(--fg8); }
 .end .faq .q { border-left-color: var(--fg5); }
@@ -591,3 +594,21 @@ body[data-bg="ink"] .end { --fg: var(--white); --fg8: rgba(254,254,254,.8); --fg
 @media (min-width: 861px) {
   #profile .col > .block:first-child { margin-top: 102px; }   /* same as the gap from the sheet above to the headline */
 }
+
+/* the break's dark band, edge to edge, in the headline grey, between Contact and the FAQ. Its
+   margins put it midway between the corner symbols on either side, 56px from each: Contact's pair sits 14px above its
+   end (14 + 42), the FAQ's 50px below its start (50 + 6) */
+.break { margin: 42px 0 6px; padding: 16px 0; background: var(--slate); color: var(--white); --ink: rgba(254, 254, 254, .92); }
+.break { transition: background-color .3s cubic-bezier(.45, 0, .55, 1); }
+body[data-bg="ink"] .break { background-color: var(--ink1); }   /* melts into the page as it fades to dark for the FAQ, in step with it */
+.break .win-t { background: var(--white); color: var(--ink1); }   /* white title bar on black, like the Archive window */
+/* coda: Life 2.0 with one shuffling quote to its right, the source on the
+   same baseline as the window title; the pair is centred on the page, counting the quote as 310px wide (its usual line; 92 + 28 + 310), so the panel stays put as quotes change */
+.coda { display: grid; grid-template-columns: 92px 372px; gap: 28px; align-items: first baseline; width: 430px; max-width: calc(100% - 40px); margin: 0 auto; }
+.coda .quotes { height: 0; }   /* the panel alone sets the band's height, so the space above and below it is equal; the longest quote is three lines, level with the panel's foot */
+.coda .qcard .label { margin-bottom: 8px; font-weight: 400; }   /* white on black reads heavier, so both lines drop a weight */
+.coda .nest { margin: 0; padding: 0; border-left: 0; }
+.coda .qcard h3 { padding-right: 20px; margin-bottom: 0; font-weight: 300; }   /* room for the shuffle mark after the last word */
+.coda .shuf { position: absolute; overflow: visible; opacity: 0; }   /* placed after the quote's last letter by script; hidden while the quote changes */
+.coda .shuf.on { opacity: 1; transition: opacity .2s; }
+@media (max-width: 860px) { .break { padding: 24px 0; } .coda { display: block; } .coda .quotes { height: auto; } }

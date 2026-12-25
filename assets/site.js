@@ -338,29 +338,6 @@
 
   /* procedural massings: each returns the points to frame and a per-frame box list */
   const DYN = {
-    // hero skyline: runs past both edges, towers drift a little around their spots
-    skyline: () => {
-      const R = Math.random, L = 96, bs = [];
-      for (let t = 0, prev = 0; t < L;) {
-        const fs = R() < .25 ? 1.7 : R() < .4 ? .7 : 1;
-        const w = (1.8 + R() * 4) * fs, d = (1.8 + R() * 4) * fs, h = R() < .3 ? 14 + R() * 11 : 4 + R() * 9, span = w + d;
-        t += prev ? (prev + span) / 4 * (.98 + R() * .22) : 0;           // spacing from both footprints
-        prev = span;
-        const home = { t, dd: (R() - .5) * 3 };
-        bs.push({ home, cur: { ...home }, tgt: { ...home }, w, d, h, next: 0, ph: [R() * 6.28, R() * 6.28, R() * 6.28], sp: [.3 + R() * .4, .3 + R() * .4, .25 + R() * .35] });
-      }
-      const field = [[23, -5, 0], [89, -71, 0], [10, -18, 27], [76, -84, 27]];   // middle stretch only
-      return { field, pad: 0, frame: (now) => bs.map(b => {
-        if (now > b.next) { b.tgt = { t: b.home.t + (Math.random() - .5) * 1.2, dd: b.home.dd + (Math.random() - .5) * 3 }; b.next = now + 12000 + Math.random() * 14000; }
-        b.cur.t += (b.tgt.t - b.cur.t) * .0025; b.cur.dd += (b.tgt.dd - b.cur.dd) * .0025;
-        // gentle wobble in place: small sway in plan and up to ±1° of rotation, each tower on its own rhythm
-        const k = now / 1000, ox = Math.sin(k * b.sp[0] + b.ph[0]) * .18, oy = Math.sin(k * b.sp[1] + b.ph[1]) * .18;
-        const a = Math.sin(k * b.sp[2] + b.ph[2]) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
-        const x0 = b.cur.t + b.cur.dd + ox, y0 = -b.cur.t + b.cur.dd + oy, cx = x0 + b.w / 2, cy = y0 + b.d / 2;
-        const p = [[x0, y0], [x0 + b.w, y0], [x0 + b.w, y0 + b.d], [x0, y0 + b.d]].map(([x, y]) => [cx + (x - cx) * c - (y - cy) * sn, cy + (x - cx) * sn + (y - cy) * c]);
-        return { p, z: 0, h: b.h };
-      }) };
-    },
     // Carolina campus: 4–6 blocks wander a field slightly larger than the frame
     campus: () => {
       const R = Math.random, FW = 40, FD = 32, blk = () => {
@@ -495,6 +472,221 @@
     });
   }
 
+  /* hero sheet: a cropped view of a massing model in the manner of Midtown Manhattan, in the same 30° axon as the other models.
+     Long blocks of buildings that share walls, wide avenues and narrow streets, towers at the avenue ends and low rows
+     between, all rising to a denser cluster; one diagonal (Broadway), one park, and one stacked triangular tower after
+     100 Flatbush: it fills the triangle the avenue, the street and Broadway leave between them, so its shape comes from the plan. Lots are drawn back to front as solid masses, so nearer buildings hide the ones
+     behind. Heights drift slowly; a click plans a new district. */
+  function cityPlan(R) {
+    const AVE = 4.4, ST = 2.3, DEEP = 7.6, rnd = (a, b) => a + R() * (b - a);
+    const ngon = (n, r, a0 = 0) => Array.from({ length: n }, (_, i) => [r * Math.cos(a0 + i / n * 6.2832), r * Math.sin(a0 + i / n * 6.2832)]);
+    const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const areaOf = p => p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y; }, 0) / 2;
+    const clip = (p, a, b, c) => { const o = [], f = q => a * q[0] + b * q[1] - c; p.forEach((q, i) => { const r = p[(i + 1) % p.length], s = f(q), t = f(r); if (s >= 0) o.push(q); if ((s >= 0) !== (t >= 0)) { const k = s / (s - t); o.push([q[0] + (r[0] - q[0]) * k, q[1] + (r[1] - q[1]) * k]); } }); return o; };
+    const mid = p => { let A = 0, x = 0, y = 0; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length], k = a * d - c * b; A += k; x += (a + c) * k; y += (b + d) * k; }); return [x / A / 3, y / A / 3]; };
+    // blocks run long between avenues and are narrow between streets
+    const X = [], Y = []; for (let x = -62 - R() * 20; x < 64;) { const l = rnd(21, 29); X.push([x, l]); x += l + AVE; } for (let y = -62 - R() * 8; y < 64; y += DEEP + ST) Y.push(y);
+    /* Broadway: one diagonal through the middle of the sheet; every block it crosses is cut in two. It meets the avenue at the
+       corner of a block near the centre, which leaves a true triangle between avenue, street and Broadway */
+    let home = null; const tx = rnd(-14, 14), east = R() < .5;      // the triangle sits at the block's west end, or at its east end with Broadway leaning the other way
+    X.forEach(([x, l], i) => Y.forEach((y, j) => { const u = east ? x + l - 3 : x + 3, e = Math.abs((u - y - DEEP / 2) * C30 - tx) + 2.5 * Math.abs((u + y + DEEP / 2) / 2 - 5); if (!home || e < home.e) home = { e, i, j, x: east ? x + l : x, y }; }));
+    const lean = rnd(.5, .66), ang = east ? lean : -lean, bn = [Math.cos(ang), Math.sin(ang)], bw = 1.5, bc = bn[0] * home.x + bn[1] * home.y + (east ? -bw : bw);   // normal, half width, offset
+    const cut = p => [clip(p, bn[0], bn[1], bc + bw), clip(p, -bn[0], -bn[1], -(bc - bw))].filter(q => q.length > 2 && areaOf(q) > 1.2);
+    // the densest cluster, a little above the middle of the sheet
+    const hx = rnd(-16, 16), hy = rnd(-3, 3), dense = (x, y) => Math.exp(-((((x - y) * C30 - hx) / 24) ** 2 + (((x + y) / 2 - hy) / 11) ** 2) / 2);
+    const wide = DEEP * Math.tan(lean), y1 = home.y + DEEP;
+    const lot = east ? [[home.x, home.y], [home.x, y1], [home.x - wide, y1]] : [[home.x, home.y], [home.x + wide, y1], [home.x, y1]], hc = mid(lot);
+    const lots = [], curbs = [], seen = (x, y) => Math.abs((x - y) * C30) < 60 && x + y > -44 && x + y < 66;
+    const solid = (poly, k = 1, c = mid(poly)) => poly.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
+    const put = (poly, h, tiers) => {
+      const c = mid(poly), xs = poly.map(q => q[0]), ys = poly.map(q => q[1]); let z = 0; const sum = tiers.reduce((a, t) => a + t.f, 0);
+      lots.push({ poly, cx: c[0], cy: c[1], w: Math.max(...xs) - Math.min(...xs), d: Math.max(...ys) - Math.min(...ys), h, tiers: tiers.map(t => { const f = t.f / sum, q = { ...t, p: t.p.map(([x, y]) => [x - c[0], y - c[1]]), hole: t.hole && t.hole.map(([x, y]) => [x - c[0], y - c[1]]), f, z }; z += f; return q; }) });
+    };
+    const cake = (poly, corner) => { const n = 3 + (R() * 2 | 0), c = corner || mid(poly), t = [{ p: poly, f: rnd(.9, 1.7) }]; let k = 1; for (let i = 1; i < n; i++) { k *= rnd(.66, .84); t.push({ p: solid(poly, k, c), f: i === n - 1 ? rnd(.8, 1.8) : rnd(.35, .9) }); } return t; };
+    const build = (poly, kind, avenue) => {
+      const [cx, cy] = mid(poly); if (!seen(cx, cy)) return;
+      const D = dense(cx, cy), low = Math.max(0, Math.min(1, ((cx + cy) / 2 - 5) / 9)), damp = 1 - low * .55, a = areaOf(poly), sq = poly.length === 4;
+      // whatever stands in front of the triangular tower stays below its foot
+      const gap = (cx + cy - hc[0] - hc[1]) / 2, veil = gap > 0 && Math.abs(cx - cy - hc[0] + hc[1]) < 11 ? Math.max(.9, gap * .55 - 1.2) : garden && Math.abs(cx - cy - garden.c[0] + garden.c[1]) < garden.W * .8 + 6 && cx + cy > garden.c[0] + garden.c[1] ? Math.max(.9, ((cx + cy - garden.c[0] - garden.c[1]) / 2 - garden.W * .5 - 1.3) * .8 + 1) : 99;
+      if (kind === 'tower') {
+        const h = Math.min(veil, (rnd(2.6, 5) + D * rnd(2.5, 8.5)) * damp);
+        const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const r = R();
+        if (r < .62 && h > 3) return put(poly, h, cake(poly));
+        if (r < .72 && sq && Math.abs(a - (x1 - x0) * (y1 - y0)) < .01) return put(poly, h, [{ p: rect(x0 + .3, y0 + .3, x1 - .3, y0 + (y1 - y0) * .5), f: 1 }]);     // slab at the back of an open plaza
+        if (r < .92) return put(poly, h, [{ p: poly, f: rnd(.25, .45) }, { p: solid(poly, rnd(.55, .72)), f: 1 }]);
+        return put(poly, h * .8, [{ p: poly, f: 1 }]);
+      }
+      const h = (R() < .1 ? rnd(2.8, 4.2) : rnd(.9, 2.1)) * (.75 + D * .7) * (1 - low * .3);
+      put(poly, Math.min(veil, h), [{ p: poly, f: 1 }]);
+    };
+    // one block near the edge of the middle is a park
+    /* about two cities in five have a garden: a low, smooth drum with a sunken roof. It comes in three sizes: two blocks joined across
+       their street, the end of one block, or just the front corner of one */
+    let garden = null; const sd = tx > 0 ? -1 : 1;
+    if (R() < .62) {
+      const gx = sd * rnd(18, 26), z = R(), n = z < .3 ? 2 : 1, W = z < .3 ? rnd(12.8, 15.4) : z < .72 ? rnd(6, 8) : rnd(3.6, 4.6), H2 = DEEP * n + ST * (n - 1);
+      X.forEach(([x, l], i) => { for (let j = 0; j + n <= Y.length; j++) for (const at of [x, x + l - W]) {
+        const p = rect(at, Y[j], at + W, Y[j] + H2), c = mid(p), dx = (c[0] - c[1]) * C30, e = Math.min(Math.abs(dx - gx), Math.abs(dx + gx) + 6) + 1.4 * Math.abs((c[0] + c[1]) / 2 - 1), q = cut(p);
+        if (i === home.i && home.j >= j && home.j < j + n || q.length !== 1 || areaOf(q[0]) < areaOf(p) - .01) continue;
+        if (!garden || e < garden.e) garden = { e, i, j, n, W, at, a: at > x ? x : at + W, b: at > x ? at : x + l, p, c, dx };
+      } });
+      if (garden && garden.W < 5) {                               // the smallest shares its depth with an ordinary building behind it
+        const g = garden, y0 = Y[g.j], ym = y0 + DEEP - g.W; g.back = rect(g.at, y0, g.at + g.W, ym); g.p = rect(g.at, ym, g.at + g.W, y0 + DEEP); g.c = mid(g.p);
+      }
+      if (garden && garden.e > 13) garden = null;                 // no clear pair of blocks in view this time (about half the tries)
+    }
+    let park = null; const px = (garden ? -Math.sign(garden.dx) : R() < .5 ? -1 : 1) * rnd(20, 30);
+    X.forEach(([x, l], i) => Y.forEach((y, j) => { const cx = x + l / 2, cy = y + DEEP / 2, e = (i === home.i && j === home.j || garden && i === garden.i && j >= garden.j && j < garden.j + garden.n ? 99 : 0) + Math.abs((cx - cy) * C30 - px) + 2 * Math.abs((cx + cy) / 2 - 3); if (!park || e < park.e) park = { e, i, j }; }));
+    X.forEach(([x, l], i) => Y.forEach((y, j) => {
+      const inG = garden && i === garden.i && j >= garden.j && j < garden.j + garden.n;
+      const blk = rect(inG ? garden.a : x, y, inG ? garden.b : x + l, y + DEEP); if (inG && garden.n < 2) blk.splice(0, 4, ...rect(x, y, x + l, y + DEEP)); cut(blk).forEach(b => curbs.push(b));
+      if (i === park.i && j === park.j) { const m = .9; cut(rect(x + m, y + m, x + l - m, y + DEEP - m)).forEach(b => curbs.push(b)); return; }
+      const parcels = []; let a = x, b = x + l, e0 = rnd(4.6, 6.6), e1 = rnd(4.6, 6.6);
+      const here = i === home.i && j === home.j, rest = (x0, s) => { const q = clip(rect(x0, y, x0 + 13, y + DEEP), bn[0] * s, bn[1] * s, (bc + bw * s) * s); if (q.length > 2) parcels.push([q, 'tower']); };
+      if (inG && garden.back) parcels.push([garden.back, 'row']);
+      if (inG) { a = garden.a; b = garden.b; e0 = 0; if (b - a < 9) e1 = b - a; } else if (here && !east) { e0 = 13; rest(x, 1); } else parcels.push([rect(a, y, a + e0, y + DEEP), 'tower']);
+      if (here && east) { e1 = 13; rest(b - 13, -1); } else parcels.push([rect(b - e1, y, b, y + DEEP), 'tower']); a += e0; b -= e1;
+      // mid-block: sometimes one deep lot, otherwise two rows of narrow ones back to back
+      while (b - a > .1) {
+        let run = b - a;
+        if (run > 9 && R() < .3) { const w = rnd(5, 7), k = R(); const q = rect(a, y, a + w, y + DEEP); parcels.push([q, k < .3 ? 'tower' : k < .55 ? 'court' : k < .75 ? 'ell' : 'yard']); a += w; continue; }
+        const w = run > 11 ? rnd(6, 9) : run, split = DEEP * rnd(.44, .56);
+        [[y, y + split], [y + split, y + DEEP]].forEach(([y0, y1]) => { let u = a; while (a + w - u > .05) { let s = rnd(1.9, 3.8); if (a + w - u - s < 1.7) s = a + w - u; parcels.push([rect(u, y0, u + s, y1), 'row']); u += s; } });
+        a += w;
+      }
+      parcels.forEach(([p, kind]) => {
+        const pcs = cut(p), whole = pcs.length === 1 && Math.abs(areaOf(pcs[0]) - areaOf(p)) < .01, [cx, cy] = mid(p);
+        if (whole && !['row', 'tower'].includes(kind)) {
+          if (!seen(cx, cy)) return;
+          const [[x0, y0], , [x1, y1]] = p, w = x1 - x0, d = y1 - y0, h = rnd(1.6, 3.6);
+          if (kind === 'court') return put(p, h, [{ p: [[x0, y0], [x1, y0], [x1, y1], [x1 - w * .28, y1], [x1 - w * .28, y0 + d * .3], [x0 + w * .28, y0 + d * .3], [x0 + w * .28, y1], [x0, y1]], f: 1 }]);
+          if (kind === 'ell') return put(p, h, [{ p: [[x0, y0], [x1, y0], [x1, y0 + d * .42], [x0 + w * .42, y0 + d * .42], [x0 + w * .42, y1], [x0, y1]], f: 1 }]);
+          if (kind === 'yard') return put(p, h, [{ p, f: 1, hole: solid(p, .48) }]);
+
+        }
+        pcs.forEach(q => {
+          build(q, kind === 'row' ? 'row' : 'tower');
+        });
+      });
+    }));
+    if (garden) {
+      const ring = q => ngon(64, q).map(([u, v]) => [garden.c[0] + u, garden.c[1] + v]);
+      const rad = Math.min(garden.W, garden.p[2][1] - garden.p[0][1]) * .47;
+      if (garden.n > 1) curbs.push(garden.p);
+      put(garden.p, rnd(1.5, 2) + rad * .27, [{ p: ring(rad), f: 1, smooth: 1, hole: ring(rad * rnd(.58, .74)), floor: .62 }]);
+    }
+    /* the triangular tower: five tiers with 100 Flatbush's proportions, each set back toward one corner of the lot (picked at
+       random), so every face stays parallel to the avenue, the street or Broadway */
+    const pin = lot[R() * 3 | 0];
+    put(lot, 12.5, [[1, 4.2], [.92, 12.4], [.84, 11.2], [.77, 10.2], [.7, 10.1]].map(([k, f]) => ({ p: solid(lot, k, pin), f })));
+    lots[lots.length - 1].type = 'triangle';
+    // a tall tower only goes where the building below fills a whole rectangular lot, so its plinth is always its own: never the
+    // garden, an L, a U, a courtyard, a slab on a plaza or a lot cut by Broadway
+    const own = l => { const b = l.tiers[0]; return b.p.length === 4 && !b.hole && !b.smooth && Math.abs(areaOf(b.p) - l.w * l.d) < .01; };
+    // one or two tall towers in the cluster
+    lots.filter(l => !l.type && own(l) && Math.abs(l.cx - l.cy - hc[0] + hc[1]) > 10 && l.poly.length === 4 && l.w > 4 && l.d > 5 && Math.abs((l.cx - l.cy) * C30 - hx) < 30 && (l.cx + l.cy) / 2 > -4 && (l.cx + l.cy) / 2 < 8.5).map(l => [R(), l]).sort((a, b) => a[0] - b[0]).slice(0, 1 + (R() < .5)).forEach(([, l]) => {
+      /* tower on a base: the tower's plan varies from near square to a slab either way round, centred or pushed to an edge
+         of its base; the bulkier it is the shorter it stands */
+      const tw = l.w * rnd(.5, .82), td = l.d * rnd(.36, .68), ex = (l.w - tw) / 2 - .25, ey = (l.d - td) / 2 - .25;
+      const ox = R() < .4 ? 0 : (R() < .5 ? -1 : 1) * Math.max(0, ex), oy = R() < .4 ? 0 : (R() < .5 ? -1 : 1) * Math.max(0, ey);
+      l.h = Math.max(10.5, 18 - tw * td * .36) + rnd(-1, 1.2); const f = rnd(1.1, 2.6) / l.h;
+      l.tiers = [{ p: l.tiers[0].p, f, z: 0 }, { p: rect(ox - tw / 2, oy - td / 2, ox + tw / 2, oy + td / 2), f: 1 - f, z: f }];
+    });
+    /* half the time the whole plan is mirrored: avenues run the other way across the sheet, and the triangle with them */
+    if (R() < .5) {
+      const m = p => p.map(([x, y]) => [y, x]).reverse();
+      lots.forEach(l => { l.poly = m(l.poly); [l.cx, l.cy, l.w, l.d] = [l.cy, l.cx, l.d, l.w]; l.tiers.forEach(t => { t.p = m(t.p); if (t.hole) t.hole = m(t.hole); }); });
+      curbs.forEach((c, i) => { curbs[i] = m(c); });
+    }
+    /* painter's order for disjoint convex lots, seen from the lower right: where two overlap across the view, the farther goes first */
+    const n = lots.length, U = lots.map(l => { const u = l.poly.map(([x, y]) => x - y); return [Math.min(...u), Math.max(...u)]; });
+    const depth = (p, u) => { let a = 1e9, b = -1e9; p.forEach(([x, y], i) => { const [v, w] = p[(i + 1) % p.length], s = x - y, t = v - w; if ((s - u) * (t - u) <= 0 && s !== t) { const k = (u - s) / (t - s), q = x + y + (v + w - x - y) * k; a = Math.min(a, q); b = Math.max(b, q); } }); return (a + b) / 2; };
+    const after = lots.map(() => []), deg = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = Math.max(U[i][0], U[j][0]), b = Math.min(U[i][1], U[j][1]); if (b - a < 1e-4) continue; const m = (a + b) / 2; if (depth(lots[i].poly, m) < depth(lots[j].poly, m)) { after[i].push(j); deg[j]++; } else { after[j].push(i); deg[i]++; } }
+    const out = [], q = []; deg.forEach((d, i) => { if (!d) q.push(i); }); while (q.length) { const i = q.pop(); out.push(lots[i]); after[i].forEach(j => { if (!--deg[j]) q.push(j); }); }
+    out.forEach(l => { l.h0 = l.th = l.h; l.next = l.type ? Infinity : 0; });
+    out.curbs = curbs; return out;
+  }
+  /* tones for the shaded sides: the plates' own 2 px dot screen at a few densities */
+  function cityTones(g, dpr) {
+    return [6, 12, 19, 26].map(q => {
+      const c = document.createElement('canvas'), n = 16 * dpr; c.width = c.height = Math.round(n);
+      const x = c.getContext('2d'); x.scale(c.width / 16, c.height / 16); x.fillStyle = INK;
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) if (BAYER8[j * 8 + i] < q) x.fillRect(i * 2, j * 2, 1.2, 1.2);
+      return g.createPattern(c, 'repeat');
+    });
+  }
+  function drawCity(g, lots, W, H, cell, k, ground, tones) {
+    // W, H in cells; k cells per unit; the middle of the plan sits a little below the middle of the sheet
+    const ox = W / 2, oy = H * .56, P = (x, y, z) => [ox + (x - y) * C30 * k, oy + ((x + y) * S30 - z) * k];
+    const line = (a, b, A) => Math.max(a[0], b[0]) < 0 || Math.min(a[0], b[0]) > W || Math.max(a[1], b[1]) < 0 || Math.min(a[1], b[1]) > H ? 0 : pxLine(g, a[0], a[1], b[0], b[1], cell, A);
+    const solid = (pts, shade) => {
+      g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x * cell, y * cell) : g.moveTo(x * cell, y * cell)); g.closePath();
+      g.fillStyle = ground; g.fill();
+      if (shade) { g.fillStyle = shade; g.fill(); }
+      g.fillStyle = INK;
+    };
+    g.clearRect(0, 0, W * cell, H * cell); g.fillStyle = INK;
+    lots.curbs.forEach(q => { const c = q.map(([x, y]) => P(x, y, 0)); c.forEach((a, i) => line(a, c[(i + 1) % c.length], .7)); });
+    lots.forEach(l => {
+      const [mx, my] = P(l.cx, l.cy, 0), rr = (l.w + l.d) * k * .5;
+      if (mx + rr < 0 || mx - rr > W || my + rr < 0 || my - l.h * k - rr > H) return;
+      l.tiers.forEach(t => {
+        const z = t.z * l.h;
+        const h = l.h * t.f, n = t.p.length, q = t.p.map(([x, y]) => [l.cx + x, l.cy + y]);
+        const lo = q.map(([x, y]) => P(x, y, z)), hi = q.map(([x, y]) => P(x, y, z + h));
+        // sides facing the viewer, far to near
+        const F = [];
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n, nx = q[j][1] - q[i][1], ny = q[i][0] - q[j][0]; F.push({ i, j, on: nx + ny > 1e-6, d: q[i][0] + q[i][1] + q[j][0] + q[j][1], nx, ny }); }
+        F.filter(f => f.on).sort((u, v) => u.d - v.d).forEach(f => {
+          const lit = f.nx / Math.hypot(f.nx, f.ny);              // sides turned to the right take a light tone, so volumes read
+          solid([lo[f.i], lo[f.j], hi[f.j], hi[f.i]], tones[Math.round(3 * Math.max(0, lit))] );
+          line(lo[f.i], lo[f.j], .85);
+          if (!t.smooth || !F[(f.i + n - 1) % n].on) line(lo[f.i], hi[f.i], .85);
+          if (!t.smooth || !F[f.j].on) line(lo[f.j], hi[f.j], .85);
+        });
+        solid(hi);
+        hi.forEach((p, i) => line(p, hi[(i + 1) % n], .85));
+        const loop = (pts, A) => pts.forEach((p, i) => line(p, pts[(i + 1) % pts.length], A));
+        const at = (poly, zz) => poly.map(([x, y]) => P(l.cx + x, l.cy + y, zz));
+        if (t.hole) {                                             // a well down to t.floor (a share of the height; the ground by default): its far wall and floor show inside the rim
+          const rim = at(t.hole, z + h), foot = at(t.hole, (t.floor || 0) * l.h);
+          solid(rim); g.save(); g.beginPath(); rim.forEach(([x, y], i) => i ? g.lineTo(x * cell, y * cell) : g.moveTo(x * cell, y * cell)); g.closePath(); g.clip();
+          t.hole.forEach(([x, y], i) => { const j = (i + 1) % rim.length, [u, v] = t.hole[j]; if (x + y + u + v < 0) solid([rim[i], rim[j], foot[j], foot[i]], tones[x + u < y + v ? 3 : 2]); });
+          loop(foot, .85); g.restore(); loop(rim, .85);
+        }
+      });
+    });
+  }
+  function city() {
+    const cv = $('canvas.axon[data-massing="city"]'); if (!cv) return;
+    const g = cv.getContext('2d'), plate = cv.closest('.plate') || cv, ground = GROUNDS[$('canvas.dither', plate)?.dataset.ground] || GROUNDS.pink;
+    let lots = cityPlan(Math.random), dpr = 1, tones = null, cost = 0;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); tones = cityTones(g, dpr); };
+    const draw = () => {
+      if (!cv.width || !cv.height) return;
+      const cell = Math.max(1, Math.round(1.1 * dpr)), W = cv.width / cell, H = cv.height / cell, t0 = performance.now();
+      drawCity(g, lots, W, H, cell, Math.max(W / 108, H / 30), ground, tones);   // the plan always overfills the sheet
+      cost = performance.now() - t0;
+    };
+    size(); draw();
+    new ResizeObserver(() => { size(); draw(); }).observe(cv);
+    plate.addEventListener('click', () => { lots = cityPlan(Math.random); draw(); });
+    if (RM) return;
+    let on = false, last = 0;
+    new IntersectionObserver(es => es.forEach(e => on = e.isIntersecting)).observe(cv);
+    (function loop(now) {
+      // stepped like the exhibits, and slower still on a machine that finds the drawing heavy
+      if (on && !scrolling() && now - last > Math.max(260, cost * 10)) {
+        last = now;
+        lots.forEach(l => { if (now > l.next) { if (l.next) l.th = l.h0 * (.85 + Math.random() * .3); l.next = now + 9000 + Math.random() * 16000; } l.h += (l.th - l.h) * .05; });
+        draw();
+      }
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
+
   function axons() {
     /* axonometric view; el is the camera's elevation (the default 35.26° gives the classic 30° axon) */
     const EL0 = Math.atan(1 / Math.SQRT2), SK = C30 * Math.SQRT2;
@@ -518,7 +710,7 @@
     const TURN = new Set(['terminal', 'highrise', 'factory', 'campus']);
     const AMP = 3 * Math.PI / 180, PER = 16;
     $$('canvas.axon').forEach(cv => {
-      if (cv.dataset.massing === 'clinicplan') return;
+      if (cv.dataset.massing === 'clinicplan' || cv.dataset.massing === 'city') return;
       const kind = cv.dataset.massing, pad = cv.dataset.pad ? +cv.dataset.pad : .14;
       const make = () => DYN[kind] ? DYN[kind]() : makeWobble(MASSING[kind] || []);
       const turns = TURN.has(kind) && !RM;
@@ -589,9 +781,9 @@
         }, { passive: true });
         plate.addEventListener('pointerleave', () => { view.over = false; });
       }
-      // state updates at ~25 fps; everything but the skyline redraws every 260 ms for a stepped look,
+      // state updates at ~25 fps; redraws every 260 ms for a stepped look,
       // and at full rate while the view is turning or tilting
-      const STEP = kind === 'skyline' ? 0 : 260;
+      const STEP = 260;
       let on = false, last = 0, lastDraw = 0;
       new IntersectionObserver(es => es.forEach(e => on = e.isIntersecting)).observe(cv);
       (function loop(now) {
@@ -745,7 +937,7 @@
     const nests = $$(':scope > .nest', box); if (nests.length < 2) return;
     const Q = nests.map(n => ({ l: $('.label', n).textContent, b: $('h3', n).textContent, open: !n.hasAttribute('data-noopen') }));
     nests.slice(1).forEach(n => n.remove());
-    const card = nests[0], lab = $('.label', card), h = $('h3', card);
+    const card = nests[0], lab = $('.label', card), h = $('h3', card), shuf = $('.shuf', card);
     card.classList.add('qcard'); card.tabIndex = 0; card.setAttribute('role', 'button');
     h.setAttribute('aria-hidden', 'true'); lab.setAttribute('aria-hidden', 'true');
     const live = document.createElement('span'); live.className = 'vh'; live.setAttribute('aria-live', 'polite'); card.appendChild(live);
@@ -799,8 +991,12 @@
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         return cr.findIndex(q => cx >= q.left && cx < q.right && cy >= q.top && cy < q.bottom);
       });
+      /* the shuffle mark sits right after the quote's last letter; no letter may flash on top of it */
+      const e = cr[cr.length - 1], cb = card.getBoundingClientRect(), sx = e.right + 7, sr = sx + 14;
+      if (shuf) { shuf.style.left = (sx - cb.left - card.clientLeft) + 'px'; shuf.style.top = (e.top + e.height / 2 - cb.top - 5) + 'px'; shuf.classList.add('on'); }
+      const onMark = r => shuf && r.right > sx - 2 && r.left < sr && r.bottom > e.top + 4 && r.top < e.bottom - 4;
       cand = [];
-      for (let j = 0; j < nt.length; j++) if (nt[j] !== ' ' && !(under[j] >= 0 && ct[under[j]] === nt[j])) cand.push(j);
+      for (let j = 0; j < nt.length; j++) if (nt[j] !== ' ' && !onMark(nr[j]) && !(under[j] >= 0 && ct[under[j]] === nt[j])) cand.push(j);
       flick.clear();
     };
     const pickNext = () => {
@@ -828,7 +1024,7 @@
         }).join('');
       });
     };
-    /* three independent sources: two "bursters" that sit quiet for a random spell (3.5–13 s) then fire
+    /* three independent sources: two "bursters" that sit quiet for a random spell (7–20 s) then fire
        2–5 quick flickers around one spot (bursts may overlap), plus a slow steady tick. Every letter
        that flashes is the next quote's, in its place */
     const rpx = () => ({ ch: PX[Math.random() * 4 | 0], g: 1 });
@@ -867,7 +1063,7 @@
           }, t);
         }
       }
-      const w = 3500 + Math.pow(Math.random(), 1.6) * 9500;
+      const w = 7000 + Math.pow(Math.random(), 1.6) * 13000;
       timers[s] = setTimeout(() => burster(s), t + w);
     };
     const steady = () => {
@@ -876,11 +1072,11 @@
         const j = pick();
         if (j >= 0) flicker(j, [rpx(), { ch: Q[nxt].b[j], d: 220 + Math.random() * 160 }, rpx()], 70, 110);
       }
-      timers[2] = setTimeout(steady, 1400 + Math.random() * 1000);
+      timers[2] = setTimeout(steady, 3200 + Math.random() * 2000);
     };
     const next = () => {
       if (busy) return;
-      const n = nxt; flick.clear(); ov.textContent = '';
+      const n = nxt; flick.clear(); ov.textContent = ''; if (shuf) shuf.classList.remove('on');
       const from = Q[cur].b, to = Q[n].b;
       cur = n; recent.push(n); if (recent.length > 3) recent.shift(); live.textContent = Q[n].l + ': ' + to;
       if (RM) { lab.textContent = Q[n].l; set(to); pickNext(); return; }
@@ -914,6 +1110,7 @@
       })(t0);
     };
     live.textContent = Q[cur].l + ': ' + Q[cur].b;
+    if (document.fonts) document.fonts.ready.then(() => { if (!busy) { fit(); layout(); } });
     fit(); pickNext(); new ResizeObserver(() => { if (!busy) { fit(); layout(); } }).observe(box);
     card.addEventListener('click', next);
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
@@ -1199,9 +1396,7 @@
       const id = a.getAttribute('href').slice(1); if (!id) return;
       const el = document.getElementById(id); if (!el) return;
       e.preventDefault();
-      const d = $('#contact .display');
       const dest = id === 'top' ? () => 0
-        : id === 'contact' && d ? () => { const r = d.getBoundingClientRect(); return window.scrollY + r.top + r.height / 2 - window.innerHeight / 3; }
         : () => window.scrollY + el.getBoundingClientRect().top - 48;
       glideTo(dest);
       history.pushState(null, '', '#' + id);
@@ -1232,7 +1427,7 @@
   }
 
   function init() {
-    titleTicker(); ornaments(); promos(); clock(); life(); axons(); planAxons(); ditherPlates(); wire(); draggables(); endScreen(); quotes(); rolodex(); historyPin(); smoothScroll(); fitCard(); anchorLinks();
+    titleTicker(); ornaments(); promos(); clock(); life(); axons(); city(); planAxons(); ditherPlates(); wire(); draggables(); endScreen(); quotes(); rolodex(); historyPin(); smoothScroll(); fitCard(); anchorLinks();
     boot(() => { reveals(); grounds(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
